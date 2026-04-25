@@ -1,0 +1,10 @@
+.env
+_template
+.github
+.vscode
+AGENTS.md
+definition-of-done.md
+engineering-principles.md
+.pytest_cache
+__pycache__
+scripts

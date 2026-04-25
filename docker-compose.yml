@@ -1,0 +1,34 @@
+services:
+  web:
+    build: .
+    image: template-bot-web:latest
+    container_name: template_bot_web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - TELEGRAM_MODE=webhook
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --app-dir /app/project
+
+  bot:
+    build: .
+    image: template-bot-bot:latest
+    container_name: template_bot_polling
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - TELEGRAM_MODE=polling
+    depends_on:
+      - redis
+    command: python -m app.bot.polling
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Do not publish Redis to the host by default; it's internal to the stack.
+    # If you need to debug Redis locally, add a ports mapping in a local override.
