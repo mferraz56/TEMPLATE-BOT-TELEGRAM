@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  web:
+    build: .
+    image: template-bot-web:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - TELEGRAM_MODE=webhook
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --app-dir /app/project
+
+  #bot:
+  #  build: .
+  #  image: template-bot-bot:latest
+  #  restart: unless-stopped
+  #  env_file:
+  #    - .env
+  #  environment:
+  #    - TELEGRAM_MODE=polling
+  #  depends_on:
+  #    - redis
+  #  command: python -m app.bot.polling
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
