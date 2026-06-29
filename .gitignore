@@ -8,3 +8,4 @@ engineering-principles.md
 .pytest_cache
 __pycache__
 scripts
+data/

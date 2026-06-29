@@ -22,5 +22,14 @@ async def handle_update(update: Dict, client: TelegramClient) -> None:
     chat_id = chat.get("id")
     text = message.get("text")
     if text and chat_id:
-        # echo back
+        txt = text.strip()
+        if txt.startswith("/ask"):
+            from app.bot.llm_handler import handle_ask
+            await handle_ask(update, client)
+            return
+        if txt.startswith("/clear"):
+            from app.bot.llm_handler import handle_clear
+            await handle_clear(update, client)
+            return
+        # fallback: echo back
         await client.send_message(chat_id, f"Echo: {text}")

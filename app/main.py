@@ -11,6 +11,13 @@ from app.bot.handlers import handle_update
 
 app = FastAPI()
 logger = logging.getLogger(__name__)
+# Ensure a TelegramClient is present on app.state even when startup events
+# are not executed (tests may instantiate TestClient without running startup).
+try:
+    app.state.telegram_client = TelegramClient()
+except Exception:
+    # If client creation fails at import time, leave creation to startup handler
+    logger.debug("TelegramClient not created at import time; will be created on startup")
 
 
 @app.on_event("startup")

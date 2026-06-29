@@ -75,6 +75,60 @@ class TelegramClient:
             r.raise_for_status()
             return r.json()
 
+    async def send_chat_action(self, chat_id: int, action: str = "typing") -> Dict[str, Any]:
+        """Send a chat action (e.g., typing) to a chat.
+
+        This mirrors the behavior of `send_message` using PTB when available
+        or the HTTP API fallback.
+        """
+        if getattr(self, "_noop", False):
+            self.logger.debug("noop send_chat_action called; skipping")
+            return {"ok": False, "description": "TELEGRAM_BOT_TOKEN not configured"}
+
+        if self._using_ptb:
+            try:
+                send_action = getattr(self._bot, "send_chat_action", None) or getattr(self._bot, "sendChatAction", None)
+                if send_action is None:
+                    return {"ok": False, "description": "send_chat_action not supported by installed python-telegram-bot"}
+                res = send_action(chat_id=chat_id, action=action)
+                if inspect.isawaitable(res):
+                    res = await res
+                try:
+                    return {"ok": True, "result": res.to_dict() if hasattr(res, "to_dict") else res}
+                except Exception:
+                    return {"ok": True, "result": res}
+            except PTTelegramError:
+                raise
+        else:
+            r = await self._http_client.post(f"{self.base}/sendChatAction", json={"chat_id": chat_id, "action": action})
+            r.raise_for_status()
+            return r.json()
+
+    async def delete_message(self, chat_id: int, message_id: int) -> Dict[str, Any]:
+        """Delete a message in a chat by message_id."""
+        if getattr(self, "_noop", False):
+            self.logger.debug("noop delete_message called; skipping")
+            return {"ok": False, "description": "TELEGRAM_BOT_TOKEN not configured"}
+
+        if self._using_ptb:
+            try:
+                delete_fn = getattr(self._bot, "delete_message", None)
+                if delete_fn is None:
+                    return {"ok": False, "description": "delete_message not supported by installed python-telegram-bot"}
+                res = delete_fn(chat_id=chat_id, message_id=message_id)
+                if inspect.isawaitable(res):
+                    res = await res
+                try:
+                    return {"ok": True, "result": res.to_dict() if hasattr(res, "to_dict") else res}
+                except Exception:
+                    return {"ok": True, "result": res}
+            except PTTelegramError:
+                raise
+        else:
+            r = await self._http_client.post(f"{self.base}/deleteMessage", json={"chat_id": chat_id, "message_id": message_id})
+            r.raise_for_status()
+            return r.json()
+
     async def get_updates(self, offset: Optional[int] = None, timeout: int = 20) -> Dict[str, Any]:
         if getattr(self, "_noop", False):
             self.logger.debug("noop get_updates called; returning empty result")

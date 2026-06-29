@@ -43,6 +43,15 @@ class Settings:
     app_port: int = int(_getenv("APP_PORT", "8000") or 8000)
     redis_url: str = _getenv("REDIS_URL", "redis://redis:6379/0") or "redis://redis:6379/0"
     celery_broker_url: str = _getenv("CELERY_BROKER_URL", "redis://redis:6379/1") or "redis://redis:6379/1"
+    # LLM configuration
+    llm_provider: str = _getenv("LLM_PROVIDER", "openai") or "openai"
+    llm_model: str = _getenv("LLM_MODEL", "gpt-4o-mini") or "gpt-4o-mini"
+    llm_api_key: str | None = _getenv("LLM_API_KEY", None)
+    llm_fallback_provider: str | None = _getenv("LLM_FALLBACK_PROVIDER", None)
+    llm_fallback_model: str | None = _getenv("LLM_FALLBACK_MODEL", None)
+    ollama_api_base: str | None = _getenv("OLLAMA_API_BASE", None)
+    llm_api_base: str | None = _getenv("LLM_API_BASE", None)
+    llm_system_prompt: str = _getenv("LLM_SYSTEM_PROMPT", "You are a helpful assistant.") or "You are a helpful assistant."
 
 
 settings = Settings()
